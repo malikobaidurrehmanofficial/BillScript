@@ -1,0 +1,5 @@
+INVOICE "Invalid Invoice"
+
+ITEM "Laptop" PRICE -1000 QTY 2
+
+GENERATE

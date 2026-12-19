@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Compiler · BillScript</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/script.js"></script>
+</head>
+
+<body>
+    <div class="shell">
+        <nav><strong>BILLSCRIPT / COMPILER</strong>
+            <div><a href="/editor.html">Editor</a><a href="/invoice.html">Invoice</a><a href="/tree.html">AST tree</a>
+            </div>
+        </nav>
+        <main>
+            <p class="eyebrow">Compilation trace</p>
+            <h1>See every stage.</h1>
+            <div id="errors" class="error"></div>
+            <div class="grid">
+                <section class="panel wide">
+                    <h2>Tokens</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tokens"></tbody>
+                    </table>
+                </section>
+                <!-- <section class="panel">
+                    <h2>Semantic analysis</h2>
+                    <p id="semantic">Compile a program to inspect validation.</p>
+                    <h2>AST data</h2>
+                    <pre id="ast-json"></pre>
+                </section>
+                <section class="panel">
+                    <h2>Original IR</h2>
+                    <pre id="original-ir"></pre>
+                </section>
+                <section class="panel">
+                    <h2>Optimized IR</h2>
+                    <pre id="optimized-ir"></pre>
+                </section> -->
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+# Sample BillScript invoice
+
+INVOICE "ABC Electronics"
+
+ITEM "Laptop" PRICE 100000 QTY 2
+ITEM "Mouse" PRICE 2000 QTY 3
+ITEM "Keyboard" PRICE 3000 QTY 2
+
+DISCOUNT 10%
+TAX 5%
+SHIPPING 500
+
+GENERATE
