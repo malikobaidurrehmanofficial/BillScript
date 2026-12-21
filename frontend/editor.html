@@ -1,1 +1,319 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor · BillScript</title><link rel="stylesheet" href="/style.css"><script defer src="/script.js"></script></head><body><div class="shell"><nav><strong>BILLSCRIPT / EDITOR</strong><div><a href="/">Home</a><a href="/compiler.html">Compiler</a></div></nav><main><p class="eyebrow">Source editor</p><h1>Write an invoice.</h1><textarea id="source" aria-label="BillScript source"></textarea><div class="actions"><button id="sample">Load sample</button><button id="compile">Compile source</button><button id="clear" class="secondary">Clear</button><span id="status" class="status"></span></div></main></div></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Workspace · BillScript Compiler</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/script.js"></script>
+    <script defer src="/ast-graph.js"></script>
+    <script defer src="/json-viewer.js"></script>
+    <script defer src="/workspace.js"></script>
+</head>
+
+<body class="ws-body" data-ast-managed="workspace">
+    <div class="shell app-shell">
+        <header class="topbar no-print">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">BS</span>
+                <span class="brand-text">BILLSCRIPT</span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="/">Home</a>
+                <button type="button" id="nav-editor" class="topnav-btn is-active">Editor</button>
+                <button type="button" id="nav-workspace" class="topnav-btn">Compilation Workspace</button>
+            </nav>
+        </header>
+
+        <!-- ==========================================================
+             VIEW 1: SOURCE CODE EDITOR
+             ========================================================== -->
+        <section id="view-editor" class="ws-view" aria-label="Source code editor">
+            <div class="ws-editor-header">
+                <div>
+                    <p class="eyebrow">Source editor</p>
+                    <h1>Write an invoice.</h1>
+                    <p class="ws-lead">Write BillScript statements below and click <strong>Compile source</strong> to run the compiler pipeline and open the interactive Compilation Workspace.</p>
+                </div>
+                <div class="ws-editor-quick">
+                    <button type="button" id="btn-open-last" class="secondary ws-btn-inline" hidden>Open last workspace →</button>
+                </div>
+            </div>
+
+            <div class="ws-editor-card">
+                <div class="ws-editor-bar">
+                    <div class="ws-file-tab">
+                        <span class="ws-file-dot" aria-hidden="true"></span>
+                        <span class="ws-file-name">invoice.bill</span>
+                    </div>
+                    <div class="ws-editor-meta">
+                        <span id="editor-meta-lines">0 lines</span>
+                        <span aria-hidden="true">·</span>
+                        <span id="editor-meta-chars">0 chars</span>
+                        <span class="ws-kbd-hint">Ctrl+Enter to compile</span>
+                    </div>
+                </div>
+
+                <div class="ws-code-shell">
+                    <div id="editor-gutter" class="ws-gutter" aria-hidden="true">1</div>
+                    <textarea id="source" class="ws-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="BillScript source code"></textarea>
+                </div>
+
+                <div class="ws-editor-footer">
+                    <div class="ws-editor-actions">
+                        <button type="button" id="ws-compile" class="ws-btn-primary">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                            Compile source
+                        </button>
+                        <button type="button" id="ws-sample" class="secondary">Load sample</button>
+                        <button type="button" id="ws-clear" class="ws-btn-ghost">Clear</button>
+                    </div>
+                    <span id="status" class="status ws-status" aria-live="polite"></span>
+                </div>
+            </div>
+
+            <div id="editor-error-banner" class="ws-error-banner" role="alert" hidden>
+                <div class="ws-error-content">
+                    <div class="ws-error-head">
+                        <span id="editor-error-stage" class="ws-error-pill">Error</span>
+                        <span id="editor-error-line" class="ws-error-line"></span>
+                    </div>
+                    <p id="editor-error-message" class="ws-error-msg"></p>
+                </div>
+                <button type="button" id="btn-inspect-error" class="secondary ws-btn-inline">Inspect stage →</button>
+            </div>
+
+            <div class="ws-syntax-strip" aria-label="BillScript syntax reference">
+                <span class="eyebrow">Syntax</span>
+                <code>INVOICE "name"</code>
+                <code>ITEM "name" PRICE n QTY n</code>
+                <code>DISCOUNT n[%]</code>
+                <code>TAX n[%]</code>
+                <code>SHIPPING n</code>
+                <code>GENERATE</code>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             VIEW 2: UNIFIED COMPILATION WORKSPACE
+             ========================================================== -->
+        <section id="view-workspace" class="ws-view" aria-label="Compilation workspace" hidden>
+            <div class="ws-top-header no-print">
+                <div>
+                    <p class="eyebrow">Compilation workspace</p>
+                    <div class="ws-title-row">
+                        <h1 class="ws-title">Pipeline trace</h1>
+                        <span id="ws-status-pill" class="ws-pill ws-pill-neutral">No compilation</span>
+                    </div>
+                </div>
+                <div class="ws-header-actions">
+                    <button type="button" id="btn-back-editor" class="secondary">← Back to Editor</button>
+                    <button type="button" id="btn-recompile" class="ws-btn-primary">Recompile</button>
+                </div>
+            </div>
+
+            <!-- Compact Dynamic Overview Strip -->
+            <div id="ws-overview-strip" class="ws-overview-strip no-print" aria-label="Compilation overview metrics">
+                <div class="ws-metric">
+                    <span class="ws-metric-label">Status</span>
+                    <strong id="ov-status">—</strong>
+                </div>
+                <div class="ws-metric">
+                    <span class="ws-metric-label">Stages completed</span>
+                    <strong id="ov-stages">0 / 7</strong>
+                </div>
+                <div class="ws-metric">
+                    <span class="ws-metric-label">Tokens</span>
+                    <strong id="ov-tokens">0</strong>
+                </div>
+                <div class="ws-metric">
+                    <span class="ws-metric-label">AST nodes</span>
+                    <strong id="ov-ast-nodes">—</strong>
+                </div>
+                <div class="ws-metric">
+                    <span class="ws-metric-label">Errors</span>
+                    <strong id="ov-errors">0</strong>
+                </div>
+                <div class="ws-metric">
+                    <span class="ws-metric-label">IR optimized</span>
+                    <strong id="ov-opt">—</strong>
+                </div>
+                <button type="button" id="btn-overview" class="ws-overview-toggle" aria-pressed="false">Overview</button>
+            </div>
+
+            <!-- Global Compilation Error Callout -->
+            <div id="ws-error-banner" class="ws-error-banner no-print" role="alert" hidden>
+                <div class="ws-error-content">
+                    <div class="ws-error-head">
+                        <span id="ws-error-stage" class="ws-error-pill">Error</span>
+                        <span id="ws-error-line" class="ws-error-line"></span>
+                    </div>
+                    <p id="ws-error-message" class="ws-error-msg"></p>
+                </div>
+                <button type="button" id="btn-jump-error-stage" class="secondary ws-btn-inline">Go to failed stage →</button>
+            </div>
+
+            <!-- Horizontal Interactive Stage Stepper -->
+            <nav id="ws-stepper" class="ws-stepper no-print" aria-label="Compilation stages"></nav>
+
+            <!-- Workspace Empty State (no compile yet) -->
+            <div id="ws-empty" class="panel ws-empty" hidden>
+                <div class="ast-empty-icon" aria-hidden="true">⌘</div>
+                <h2>No compilation performed yet</h2>
+                <p>Write a BillScript invoice program in the Editor and click <strong>Compile source</strong> to inspect every compiler stage here.</p>
+                <button type="button" id="btn-empty-editor" class="ws-btn-primary">Go to Editor</button>
+            </div>
+
+            <!-- Main Stage Panel Container -->
+            <div id="ws-stage-shell" class="panel ws-stage-shell" hidden>
+                <div class="ws-stage-head no-print">
+                    <div class="ws-stage-head-left">
+                        <span id="stage-num-badge" class="ws-stage-num">01</span>
+                        <div>
+                            <h2 id="stage-title">Lexical Analysis</h2>
+                            <p id="stage-desc" class="ws-stage-desc"></p>
+                        </div>
+                    </div>
+                    <span id="stage-status-badge" class="ws-pill ws-pill-neutral">—</span>
+                </div>
+
+                <!-- Overview Panel -->
+                <div id="panel-overview" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage 01: Lexical Analysis -->
+                <div id="panel-lexer" class="ws-stage-panel" hidden>
+                    <div class="ws-stage-tools">
+                        <div class="ws-search-wrap">
+                            <input type="search" id="token-search" class="ws-search" placeholder="Filter by type, value, or line…" aria-label="Filter tokens">
+                        </div>
+                        <div id="token-filter-pills" class="ws-filter-pills" aria-label="Filter token categories"></div>
+                        <span id="token-count-label" class="ws-tool-meta"></span>
+                    </div>
+                    <div class="ws-table-wrap">
+                        <table class="ws-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Token Type</th>
+                                    <th>Value</th>
+                                    <th>Lexeme</th>
+                                    <th>Location</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ws-tokens-body"></tbody>
+                        </table>
+                    </div>
+                    <p id="ws-tokens-empty" class="ws-inline-empty" hidden></p>
+                </div>
+
+                <!-- Stage 02: Syntax Analysis / Parsing -->
+                <div id="panel-parser" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage 03: Abstract Syntax Tree (embeds ast-graph.js) -->
+                <div id="panel-ast" class="ws-stage-panel ws-ast-panel" hidden>
+                    <div class="ast-toolbar" role="toolbar" aria-label="AST graph controls">
+                        <div class="ast-toolbar-group">
+                            <button type="button" id="ast-zoom-out" class="ast-tool-btn" title="Zoom out (-)" aria-label="Zoom out">−</button>
+                            <span id="ast-zoom-level" class="ast-zoom-readout" aria-live="polite">100%</span>
+                            <button type="button" id="ast-zoom-in" class="ast-tool-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+                        </div>
+                        <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                        <div class="ast-toolbar-group">
+                            <button type="button" id="ast-fit" class="ast-tool-btn" title="Fit graph to screen (0)">Fit to Screen</button>
+                            <button type="button" id="ast-reset" class="ast-tool-btn" title="Reset view">Reset View</button>
+                        </div>
+                        <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                        <div class="ast-toolbar-group">
+                            <button type="button" id="ast-expand-all" class="ast-tool-btn">Expand All</button>
+                            <button type="button" id="ast-collapse-all" class="ast-tool-btn">Collapse All</button>
+                        </div>
+                        <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                        <div class="ast-toolbar-group" role="tablist" aria-label="AST view mode">
+                            <button type="button" id="ast-view-tree" class="ast-tool-btn is-active" role="tab" aria-selected="true">Tree View</button>
+                            <button type="button" id="ast-view-json" class="ast-tool-btn" role="tab" aria-selected="false">AST JSON</button>
+                        </div>
+                        <div class="ast-legend" aria-label="Node legend">
+                            <span class="ast-legend-item"><i class="dot dot-structural"></i>Structural / Statement Node</span>
+                            <span class="ast-legend-item"><i class="dot dot-literal"></i>Literal / Attribute Value</span>
+                            <span class="ast-legend-item"><i class="dot dot-mode"></i>Mode Attribute (% / Fixed)</span>
+                        </div>
+                    </div>
+
+                    <div class="ws-ast-mini-stats" aria-label="AST summary metrics">
+                        <span>AST nodes: <strong id="ast-stat-total">0</strong></span>
+                        <span>Attribute leaves: <strong id="ast-stat-leaves">0</strong></span>
+                        <span>Root node: <strong id="ast-stat-root">—</strong></span>
+                        <span>Statements: <strong id="ast-stat-statements">0</strong></span>
+                    </div>
+
+                    <div id="ast-tree-body" class="ast-body">
+                        <div id="ast-viewport" class="ast-viewport" tabindex="0" aria-label="Interactive AST tree canvas. Drag to pan, scroll to zoom.">
+                            <svg id="ast-svg" class="ast-svg" role="img" aria-label="Abstract Syntax Tree Graph">
+                                <g id="ast-camera">
+                                    <g id="ast-edges"></g>
+                                    <g id="ast-nodes"></g>
+                                </g>
+                            </svg>
+                            <div id="ast-empty" class="ast-empty" hidden>
+                                <div class="ast-empty-icon" aria-hidden="true">⌥</div>
+                                <h2>AST unavailable</h2>
+                                <p id="ws-ast-empty-msg">No Abstract Syntax Tree was generated for this compilation.</p>
+                            </div>
+                            <div id="ast-tooltip" class="ast-tooltip" role="tooltip" hidden></div>
+                        </div>
+
+                        <aside id="ast-inspector" class="ast-inspector" aria-label="Selected node details">
+                            <div class="ast-inspector-head">
+                                <h2>Node details</h2>
+                                <span id="ast-inspector-badge" class="ast-badge">None</span>
+                            </div>
+                            <div id="ast-inspector-body" class="ast-inspector-body">
+                                <p class="ast-inspector-placeholder">Click any node in the tree to inspect its AST type, attributes, source line, and child relationships.</p>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <div id="ast-json-panel" class="ast-json-panel" hidden>
+                        <div class="ws-code-card ast-json-card">
+                            <div class="ws-code-head">
+                                <span>ast.json (Parser AST)</span>
+                                <button type="button" id="ast-json-copy" class="ws-code-copy">Copy JSON</button>
+                            </div>
+                            <pre id="ast-json-content" class="ws-code-pre">No AST JSON available.</pre>
+                        </div>
+                    </div>
+
+                    <div class="ast-traversal-bar">
+                        <div class="ast-traversal-head">
+                            <span class="eyebrow">Preorder traversal (actual AST nodes)</span>
+                            <span class="ast-hint">Drag to pan · Scroll to zoom · Click node to inspect · Click +/− to toggle children</span>
+                        </div>
+                        <div id="preorder" class="ast-preorder">—</div>
+                    </div>
+                </div>
+
+                <!-- Stage 04: Semantic Analysis -->
+                <div id="panel-semantic" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage 05: Intermediate Representation (Original IR) -->
+                <div id="panel-ir" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage 06: Code Optimization (Comparison Viewer) -->
+                <div id="panel-optimizer" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage 07: Final Output (Invoice Summary) -->
+                <div id="panel-output" class="ws-stage-panel" hidden></div>
+
+                <!-- Stage Footer Navigation -->
+                <div class="ws-stage-footer no-print">
+                    <button type="button" id="btn-prev-stage" class="secondary">← Previous Stage</button>
+                    <span id="stage-progress-text" class="ws-progress-text"></span>
+                    <button type="button" id="btn-next-stage" class="ws-btn-primary">Next Stage →</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+
+</html>

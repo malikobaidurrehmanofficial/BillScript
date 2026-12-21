@@ -1,1 +1,53 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BillScript</title><link rel="stylesheet" href="/style.css"></head><body><div class="shell"><nav><strong>BILLSCRIPT / 01</strong><div><a href="/editor.html">Editor</a><a href="/compiler.html">Compiler</a><a href="/invoice.html">Invoice</a></div></nav><main class="split"><section><p class="eyebrow">Compiler construction · COMSATS</p><h1>Invoices written as a small, readable language.</h1><p>BillScript turns invoice instructions into tokens, an abstract syntax tree, optimized intermediate instructions, and a calculated invoice through a transparent interpreter.</p><a class="button" href="/editor.html">Open workspace</a></section><section class="panel"><p class="eyebrow">Pipeline</p><h2>Source → result</h2><p>Lexing, parsing, semantic validation, IR generation, optimization, and execution are presented as separate stages for study and demonstration.</p><p><code>Decimal</code> arithmetic keeps monetary calculations predictable.</p></section></main></div></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BillScript · Interactive Compiler</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="shell app-shell">
+        <header class="topbar">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">BS</span>
+                <span class="brand-text">BILLSCRIPT</span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="/" class="is-active">Home</a>
+                <a href="/editor.html">Editor</a>
+                <a href="/editor.html#workspace">Compilation Workspace</a>
+            </nav>
+        </header>
+
+        <main class="home-main split">
+            <section class="home-hero">
+                <p class="eyebrow">Compiler construction · COMSATS</p>
+                <h1>Invoices written as a small, readable language.</h1>
+                <p class="home-lead">Write BillScript source code, compile it once, and explore every compiler stage—from tokens and the interactive AST graph to optimized intermediate instructions and the final calculated invoice—inside one unified workspace.</p>
+                <div class="home-cta">
+                    <a class="button" href="/editor.html">Open Editor &amp; Workspace</a>
+                    <a class="button secondary" href="/editor.html#workspace">View Last Compilation</a>
+                </div>
+            </section>
+
+            <section class="panel home-pipeline">
+                <p class="eyebrow">Compilation Pipeline</p>
+                <h2>Source → verified invoice</h2>
+                <ol class="home-stage-list">
+                    <li><span>01</span><div><strong>Lexical Analysis</strong><small>Scans characters into positioned tokens</small></div></li>
+                    <li><span>02</span><div><strong>Syntax Analysis</strong><small>Recursive-descent LL(1) grammar validation</small></div></li>
+                    <li><span>03</span><div><strong>Abstract Syntax Tree</strong><small>Interactive hierarchical SVG tree graph</small></div></li>
+                    <li><span>04</span><div><strong>Semantic Analysis</strong><small>Exact <code>Decimal</code> business-rule checks</small></div></li>
+                    <li><span>05</span><div><strong>Intermediate Representation</strong><small>Three-address-like instruction stream</small></div></li>
+                    <li><span>06</span><div><strong>Code Optimization</strong><small>Constant folding &amp; diff comparison</small></div></li>
+                    <li><span>07</span><div><strong>Final Output</strong><small>Interpreted printable invoice summary</small></div></li>
+                </ol>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

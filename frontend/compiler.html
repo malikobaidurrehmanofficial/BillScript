@@ -5,16 +5,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Compiler · BillScript</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="style.css">
     <script defer src="/script.js"></script>
 </head>
 
 <body>
     <div class="shell">
-        <nav><strong>BILLSCRIPT / COMPILER</strong>
-            <div><a href="/editor.html">Editor</a><a href="/invoice.html">Invoice</a><a href="/tree.html">AST tree</a>
-            </div>
-        </nav>
+        <header class="topbar">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">BS</span>
+                <span class="brand-text">BILLSCRIPT</span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="/">Home</a>
+                <a href="/editor.html">Editor</a>
+                <a href="/editor.html#workspace">Compilation Workspace</a>
+            </nav>
+        </header>
         <main>
             <p class="eyebrow">Compilation trace</p>
             <h1>See every stage.</h1>
@@ -33,7 +40,7 @@
                         <tbody id="tokens"></tbody>
                     </table>
                 </section>
-                <!-- <section class="panel">
+                <section class="panel">
                     <h2>Semantic analysis</h2>
                     <p id="semantic">Compile a program to inspect validation.</p>
                     <h2>AST data</h2>
@@ -46,7 +53,7 @@
                 <section class="panel">
                     <h2>Optimized IR</h2>
                     <pre id="optimized-ir"></pre>
-                </section> -->
+                </section>
             </div>
         </main>
     </div>

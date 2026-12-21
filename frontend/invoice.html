@@ -1,1 +1,61 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice · BillScript</title><link rel="stylesheet" href="/style.css"><script defer src="/script.js"></script></head><body><div class="shell"><nav><strong>BILLSCRIPT / INVOICE</strong><div><a href="/editor.html">Editor</a><button id="print" class="secondary no-print">Print invoice</button></div></nav><main><p class="eyebrow">Execution result</p><h1 class="invoice-name">Invoice preview</h1><section class="panel"><table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody id="invoice-items"></tbody></table><div class="totals"><div class="total-line"><span>Subtotal</span><strong id="subtotal">0.00</strong></div><div class="total-line"><span>Discount</span><strong id="discount">0.00</strong></div><div class="total-line"><span>Tax</span><strong id="tax">0.00</strong></div><div class="total-line"><span>Shipping</span><strong id="shipping">0.00</strong></div><div class="total-line grand"><span>Grand total</span><strong id="grand-total">0.00</strong></div></div></section></main></div></body></html>
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Invoice · BillScript</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="/script.js"></script>
+    <script defer src="/json-viewer.js"></script>
+</head>
+
+<body>
+    <div class="shell">
+        <header class="topbar no-print">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">BS</span>
+                <span class="brand-text">BILLSCRIPT</span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="/">Home</a>
+                <a href="/editor.html">Editor</a>
+                <a href="/editor.html#workspace">Compilation Workspace</a>
+                <button id="print" class="secondary topnav-print">Print invoice</button>
+            </nav>
+        </header>
+        <main>
+            <p class="eyebrow">Execution result</p>
+            <h1 class="invoice-name">Invoice preview</h1>
+            <div class="output-view-bar no-print">
+                <div class="ws-segmented" role="tablist" aria-label="Final output view mode">
+                    <button type="button" id="invoice-tab-normal" class="ws-seg-btn is-active" role="tab" aria-selected="true">Normal Output</button>
+                    <button type="button" id="invoice-tab-json" class="ws-seg-btn" role="tab" aria-selected="false">JSON Output</button>
+                </div>
+            </div>
+            <section id="invoice-normal-view" class="panel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-items"></tbody>
+                </table>
+                <div class="totals">
+                    <div class="total-line"><span>Subtotal</span><strong id="subtotal">0.00</strong></div>
+                    <div class="total-line"><span>Discount</span><strong id="discount">0.00</strong></div>
+                    <div class="total-line"><span>Tax</span><strong id="tax">0.00</strong></div>
+                    <div class="total-line"><span>Shipping</span><strong id="shipping">0.00</strong></div>
+                    <div class="total-line grand"><span>Grand total</span><strong id="grand-total">0.00</strong></div>
+                </div>
+            </section>
+            <section id="invoice-json-view" class="no-print" hidden></section>
+        </main>
+    </div>
+</body>
+
+</html>

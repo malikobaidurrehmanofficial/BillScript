@@ -1,1 +1,135 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AST · BillScript</title><link rel="stylesheet" href="/style.css"><script defer src="/script.js"></script></head><body><div class="shell"><nav><strong>BILLSCRIPT / AST</strong><div><a href="/editor.html">Editor</a><a href="/compiler.html">Compiler</a></div></nav><main><p class="eyebrow">Parser output</p><h1>Abstract syntax tree.</h1><section class="panel"><p>The tree below is generated from the latest parser result stored by the editor.</p><ul id="ast-tree" class="tree"><li>Compile a program to view its actual AST.</li></ul><h2>Preorder traversal</h2><p id="preorder">Compile a program to view the traversal.</p></section></main></div></body></html>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>AST · BillScript</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/script.js"></script>
+    <script defer src="/ast-graph.js"></script>
+</head>
+
+<body class="ast-page">
+    <div class="shell ast-shell">
+        <header class="topbar">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">BS</span>
+                <span class="brand-text">BILLSCRIPT</span>
+            </a>
+            <nav class="topnav" aria-label="Primary navigation">
+                <a href="/">Home</a>
+                <a href="/editor.html">Editor</a>
+                <a href="/editor.html#workspace">Compilation Workspace</a>
+            </nav>
+        </header>
+
+        <main class="ast-main">
+            <header class="ast-header">
+                <div>
+                    <p class="eyebrow">Parser output</p>
+                    <h1>Abstract syntax tree.</h1>
+                    <p class="ast-subtitle">Interactive hierarchical visualization generated dynamically from the latest parser AST stored by the editor.</p>
+                </div>
+                <div class="ast-stats" aria-label="AST summary metrics">
+                    <div class="ast-stat-card">
+                        <span class="ast-stat-label">AST nodes</span>
+                        <strong id="ast-stat-total">0</strong>
+                    </div>
+                    <div class="ast-stat-card">
+                        <span class="ast-stat-label">Attribute leaves</span>
+                        <strong id="ast-stat-leaves">0</strong>
+                    </div>
+                    <div class="ast-stat-card">
+                        <span class="ast-stat-label">Root node</span>
+                        <strong id="ast-stat-root">—</strong>
+                    </div>
+                    <div class="ast-stat-card">
+                        <span class="ast-stat-label">Statements</span>
+                        <strong id="ast-stat-statements">0</strong>
+                    </div>
+                </div>
+            </header>
+
+            <section class="panel ast-workspace" aria-label="Interactive AST graph workspace">
+                <div class="ast-toolbar" role="toolbar" aria-label="AST graph controls">
+                    <div class="ast-toolbar-group">
+                        <button type="button" id="ast-zoom-out" class="ast-tool-btn" title="Zoom out (-)" aria-label="Zoom out">−</button>
+                        <span id="ast-zoom-level" class="ast-zoom-readout" aria-live="polite">100%</span>
+                        <button type="button" id="ast-zoom-in" class="ast-tool-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+                    </div>
+                    <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                    <div class="ast-toolbar-group">
+                        <button type="button" id="ast-fit" class="ast-tool-btn" title="Fit graph to screen (0)">Fit to Screen</button>
+                        <button type="button" id="ast-reset" class="ast-tool-btn" title="Reset view">Reset View</button>
+                    </div>
+                    <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                    <div class="ast-toolbar-group">
+                        <button type="button" id="ast-expand-all" class="ast-tool-btn">Expand All</button>
+                        <button type="button" id="ast-collapse-all" class="ast-tool-btn">Collapse All</button>
+                    </div>
+                    <div class="ast-toolbar-sep" aria-hidden="true"></div>
+                    <div class="ast-toolbar-group" role="tablist" aria-label="AST view mode">
+                        <button type="button" id="ast-view-tree" class="ast-tool-btn is-active" role="tab" aria-selected="true">Tree View</button>
+                        <button type="button" id="ast-view-json" class="ast-tool-btn" role="tab" aria-selected="false">AST JSON</button>
+                    </div>
+                    <div class="ast-legend" aria-label="Node legend">
+                        <span class="ast-legend-item"><i class="dot dot-structural"></i>Structural / Statement Node</span>
+                        <span class="ast-legend-item"><i class="dot dot-literal"></i>Literal / Attribute Value</span>
+                        <span class="ast-legend-item"><i class="dot dot-mode"></i>Mode Attribute (% / Fixed)</span>
+                    </div>
+                </div>
+
+                <div id="ast-tree-body" class="ast-body">
+                    <div id="ast-viewport" class="ast-viewport" tabindex="0" aria-label="Interactive AST tree canvas. Drag to pan, scroll to zoom.">
+                        <svg id="ast-svg" class="ast-svg" role="img" aria-label="Abstract Syntax Tree Graph">
+                            <g id="ast-camera">
+                                <g id="ast-edges"></g>
+                                <g id="ast-nodes"></g>
+                            </g>
+                        </svg>
+
+                        <div id="ast-empty" class="ast-empty">
+                            <div class="ast-empty-icon" aria-hidden="true">⌥</div>
+                            <h2>No AST available yet</h2>
+                            <p>Compile a BillScript program in the editor to visualize its live hierarchical syntax tree here.</p>
+                            <a class="button" href="/editor.html">Open editor</a>
+                        </div>
+
+                        <div id="ast-tooltip" class="ast-tooltip" role="tooltip" hidden></div>
+                    </div>
+
+                    <aside id="ast-inspector" class="ast-inspector" aria-label="Selected node details">
+                        <div class="ast-inspector-head">
+                            <h2>Node details</h2>
+                            <span id="ast-inspector-badge" class="ast-badge">None</span>
+                        </div>
+                        <div id="ast-inspector-body" class="ast-inspector-body">
+                            <p class="ast-inspector-placeholder">Click any node in the tree to inspect its AST type, attributes, source line, and child relationships.</p>
+                        </div>
+                    </aside>
+                </div>
+
+                <div id="ast-json-panel" class="ast-json-panel" hidden>
+                    <div class="ws-code-card ast-json-card">
+                        <div class="ws-code-head">
+                            <span>ast.json (Parser AST)</span>
+                            <button type="button" id="ast-json-copy" class="ws-code-copy">Copy JSON</button>
+                        </div>
+                        <pre id="ast-json-content" class="ws-code-pre">No AST JSON available.</pre>
+                    </div>
+                </div>
+
+                <div class="ast-traversal-bar">
+                    <div class="ast-traversal-head">
+                        <span class="eyebrow">Preorder traversal (actual AST nodes)</span>
+                        <span class="ast-hint">Drag canvas to pan · Scroll to zoom · Click node to inspect · Click +/− to toggle children</span>
+                    </div>
+                    <div id="preorder" class="ast-preorder">Compile a program to view the traversal.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

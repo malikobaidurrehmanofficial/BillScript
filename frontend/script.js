@@ -24,7 +24,7 @@ async function compileSource() {
     sessionStorage.setItem("billScriptResult", JSON.stringify(data));
     if (status) status.textContent = data.success ? "Compilation successful" : (data.error?.message || "Compilation failed");
     renderCompiler(data);
-    renderInvoice(data.execution);
+    renderInvoice(data.success ? data.execution : null);
     renderTree(data.ast);
     return data;
   } catch (error) { if (status) status.textContent = `Backend unavailable: ${error.message}`; }
@@ -40,9 +40,18 @@ function renderCompiler(data) {
   const errors = document.querySelector("#errors"); if (errors) errors.textContent = data.error ? `${data.error.stage}: ${data.error.message}` : "";
 }
 function renderInvoice(invoice) {
-  if (!invoice) return;
-  const name = document.querySelectorAll(".invoice-name"); name.forEach(x => x.textContent = invoice.invoice_name);
+  const name = document.querySelectorAll(".invoice-name");
   const rows = document.querySelector("#invoice-items");
+  if (!invoice) {
+    name.forEach(x => x.textContent = "No invoice generated");
+    if (rows) rows.innerHTML = "";
+    ["subtotal", "discount", "tax", "shipping", "grand-total"].forEach(id => {
+      const el = document.querySelector(`#${id}`);
+      if (el) el.textContent = money(0);
+    });
+    return;
+  }
+  name.forEach(x => x.textContent = invoice.invoice_name);
   if (rows) rows.innerHTML = invoice.items.map(i => `<tr><td>${i.name}</td><td>${money(i.price)}</td><td>${i.quantity}</td><td>${money(i.line_total)}</td></tr>`).join("");
   [["subtotal", invoice.subtotal],["discount", invoice.discount],["tax", invoice.tax],["shipping", invoice.shipping],["grand-total", invoice.grand_total]].forEach(([id, value]) => { const el = document.querySelector(`#${id}`); if (el) el.textContent = money(value); });
 }
@@ -54,5 +63,5 @@ function renderTree(ast) {
   const preorder = document.querySelector("#preorder");
   if (preorder) preorder.textContent = [children[0].label, ...children[0].children.map(child => child.label)].join(" → ");
 }
-function showStoredResult() { const raw = sessionStorage.getItem("billScriptResult"); if (raw) { const data = JSON.parse(raw); renderCompiler(data); renderInvoice(data.execution); renderTree(data.ast); } }
+function showStoredResult() { const raw = sessionStorage.getItem("billScriptResult"); if (raw) { const data = JSON.parse(raw); renderCompiler(data); renderInvoice(data.success ? data.execution : null); renderTree(data.ast); } }
 document.addEventListener("DOMContentLoaded", () => { if (sourceBox() && !sourceBox().value) loadSample(); showStoredResult(); document.querySelector("#compile")?.addEventListener("click", compileSource); document.querySelector("#sample")?.addEventListener("click", loadSample); document.querySelector("#clear")?.addEventListener("click", clearSource); document.querySelector("#print")?.addEventListener("click", () => window.print()); });

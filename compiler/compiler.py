@@ -1,4 +1,4 @@
-from dataclasses import asdict, is_dataclass
+from dataclasses import fields, is_dataclass
 from decimal import Decimal
 from enum import Enum
 
@@ -13,8 +13,8 @@ from compiler.interpreter import Interpreter, InterpreterError
 def json_value(value):
     if isinstance(value, Enum): return value.name
     if isinstance(value, Decimal): return str(value)
-    if is_dataclass(value):
-        data = {k: json_value(v) for k, v in asdict(value).items()}
+    if is_dataclass(value) and not isinstance(value, type):
+        data = {f.name: json_value(getattr(value, f.name)) for f in fields(value)}
         data["node_type"] = type(value).__name__
         return data
     if isinstance(value, (list, tuple)): return [json_value(v) for v in value]
